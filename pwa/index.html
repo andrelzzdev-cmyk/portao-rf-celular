@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B111E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Controle de portão eletrônico por radiofrequência (RF) em formato de celular — PWA e Android" />
+  <title>Portão RF — Celular</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="phone-chassis" id="phoneChassis">
+      <div class="side-btn left-mute"></div>
+      <div class="side-btn left-vol-up"></div>
+      <div class="side-btn left-vol-down"></div>
+      <div class="side-btn right-power"></div>
+
+      <div class="phone-screen">
+        <!-- Status bar -->
+        <header class="status-bar">
+          <span class="clock" id="statusClock">09:30</span>
+          <div class="dynamic-island">
+            <span class="tx-dot" id="txIslandDot"></span>
+            <span class="speaker"></span>
+            <span class="camera"></span>
+          </div>
+          <div class="status-icons">
+            <div class="signal-bars" title="Sinal RF">
+              <span></span><span></span><span></span><span class="muted"></span>
+            </div>
+            <button id="installBtn" class="install-pill hidden" type="button" title="Instalar PWA">Instalar</button>
+          </div>
+        </header>
+
+        <!-- Main Viewport -->
+        <main class="screen-content">
+          <!-- TAB: CONTROLE -->
+          <section id="tab-control" class="tab-panel active">
+            <div class="header-row">
+              <h1>PORTÃO RF</h1>
+              <div class="badges">
+                <span class="badge freq" id="freqBadge">433.92 MHz</span>
+                <span class="badge mode" id="modeBadge">SIMULAÇÃO</span>
+              </div>
+            </div>
+
+            <!-- Animated Gate Card -->
+            <div class="gate-card">
+              <div class="gate-scene">
+                <div class="rf-emitter" id="rfEmitter">
+                  <span class="emitter-dot"></span>
+                  <span class="wave w1"></span>
+                  <span class="wave w2"></span>
+                  <span class="wave w3"></span>
+                </div>
+
+                <div class="pillar left">
+                  <div class="pillar-cap"></div>
+                </div>
+
+                <div class="driveway">
+                  <div class="gate-leaf" id="gateLeaf">
+                    <div class="gate-rail"></div>
+                  </div>
+                </div>
+
+                <div class="pillar right">
+                  <div class="beacon" id="gateBeacon"></div>
+                  <div class="pillar-cap"></div>
+                </div>
+                <div class="ground"></div>
+              </div>
+
+              <div class="gate-status-row">
+                <span id="gateStateLabel" class="state-label">ESTADO: FECHADO</span>
+                <span id="gatePctLabel" class="pct-label">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="gateProgressFill"></div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <button class="btn-pulse" id="btnPulse" type="button">
+              ⚡ ACIONAR / PULSO (1 BOTÃO)
+            </button>
+
+            <div class="btn-grid">
+              <button class="btn-action btn-open" id="btnOpen" type="button">▲ ABRIR</button>
+              <button class="btn-action btn-stop" id="btnStop" type="button">■ PARAR</button>
+              <button class="btn-action btn-close" id="btnClose" type="button">▼ FECHAR</button>
+            </div>
+
+            <!-- Telemetry Card -->
+            <div class="card telemetry-card">
+              <div class="card-title">TELEMETRIA DO TRANSMISSOR RF</div>
+              <div class="tele-line" id="teleProto">Protocolo: HT6P20B (Código Fixo)</div>
+              <div class="tele-code" id="teleCode">Frame Hex: —</div>
+              <div class="tele-status" id="teleStatus">Pronto para transmitir sinal RF</div>
+            </div>
+          </section>
+
+          <!-- TAB: CONFIG -->
+          <section id="tab-config" class="tab-panel">
+            <h2 class="section-title">CONFIGURAÇÃO RF &amp; HARDWARE</h2>
+
+            <div class="field-group">
+              <label>Frequência da Portadora (MHz)</label>
+              <div class="pill-row" id="freqPills">
+                <button type="button" class="pill" data-freq="433.92">433.92</button>
+                <button type="button" class="pill" data-freq="299.00">299.00</button>
+                <button type="button" class="pill" data-freq="315.00">315.00</button>
+                <button type="button" class="pill" data-freq="868.35">868.35</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Codificação / Protocolo</label>
+              <div class="pill-row" id="protoPills">
+                <button type="button" class="pill" data-proto="HT6P20B (Código Fixo)">HT6P20B Fixo</button>
+                <button type="button" class="pill" data-proto="HCS301 (Rolling Code)">HCS301 Rolling</button>
+              </div>
+            </div>
+
+            <div class="card config-card">
+              <div class="inline-field">
+                <span>Código ID (Hex):</span>
+                <div class="code-input-wrap">
+                  <input id="deviceCodeInput" type="text" maxlength="6" value="A7F3C2" spellcheck="false" />
+                  <button id="btnGenCode" type="button" class="mini-btn">Gerar</button>
+                </div>
+              </div>
+              <div class="inline-field">
+                <span>Percurso do Portão:</span>
+                <div class="stepper">
+                  <button id="btnTravelDec" type="button" class="mini-btn">-</button>
+                  <span id="travelLabel">5s</span>
+                  <button id="btnTravelInc" type="button" class="mini-btn">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Saída do Transmissor</label>
+              <div class="pill-row" id="modePills">
+                <button type="button" class="pill" data-mode="simulation">Simulação</button>
+                <button type="button" class="pill" data-mode="shelly">Shelly Gen3</button>
+                <button type="button" class="pill" data-mode="http">ESP32 / HTTP</button>
+              </div>
+            </div>
+
+            <div class="card config-card" id="httpConfigCard">
+              <div id="simHint" class="hint-text">
+                Modo Simulação ativo: funciona offline para testes sem hardware externo.
+              </div>
+              <div id="shellyFields" class="hidden">
+                <label class="small-lbl" for="shellyHostInput">IP do Shelly 1 Gen3 (Wi-Fi local)</label>
+                <input id="shellyHostInput" class="full-input" type="text" placeholder="192.168.1.50" spellcheck="false" />
+                <div id="shellyPreview" class="hint-text" style="margin-top:6px;">
+                  Endpoint: http://192.168.1.50/rpc/Switch.Set?id=0&amp;on=true — Ative <b>Auto Off = 1s</b> no Shelly.
+                </div>
+              </div>
+              <div id="httpFields" class="hidden">
+                <label class="small-lbl" for="httpEndpointInput">URL Ponte Wi-Fi (ESP32 / Tasmota)</label>
+                <input id="httpEndpointInput" class="full-input" type="url" placeholder="http://192.168.1.50/gate" />
+                <div class="inline-field" style="margin-top:8px;">
+                  <span>Método HTTP:</span>
+                  <div class="pill-row compact" id="httpMethodPills">
+                    <button type="button" class="pill" data-method="POST">POST JSON</button>
+                    <button type="button" class="pill" data-method="GET">GET Query</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bottom-config-actions">
+              <button id="btnSoundToggle" type="button" class="sec-btn">🔊 Som: Ligado</button>
+              <button id="btnShowEsp32" type="button" class="sec-btn cyan">&lt;/&gt; Código ESP32</button>
+            </div>
+          </section>
+
+          <!-- TAB: HISTÓRICO -->
+          <section id="tab-history" class="tab-panel">
+            <div class="header-row">
+              <h2 class="section-title" style="margin:0;">HISTÓRICO DE SINAIS</h2>
+              <button id="btnClearHistory" type="button" class="mini-btn danger">Limpar</button>
+            </div>
+            <div class="card history-card">
+              <ul id="historyList" class="history-list"></ul>
+            </div>
+          </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+          <div class="nav-dock">
+            <button type="button" class="nav-btn active" data-tab="control">Controle</button>
+            <button type="button" class="nav-btn" data-tab="config">RF / Config</button>
+            <button type="button" class="nav-btn" data-tab="history">Histórico</button>
+          </div>
+          <div class="home-pill"></div>
+        </nav>
+
+        <!-- Modal: Código ESP32 -->
+        <div id="esp32Modal" class="modal hidden" role="dialog" aria-modal="true">
+          <div class="modal-header">
+            <span>Código ESP32 (Wi-Fi + RF 433 / Relé)</span>
+            <button id="btnCloseEsp32" type="button" class="mini-btn danger">Fechar</button>
+          </div>
+          <pre id="esp32CodeBox" class="code-box"></pre>
+          <button id="btnCopyEsp32" type="button" class="btn-pulse" style="height:40px;font-size:13px;">
+            Copiar Código ESP32
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

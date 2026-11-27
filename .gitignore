@@ -1,0 +1,27 @@
+# PyInstaller build cache (intermediário)
+build/
+*.spec
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Android build cache (manter só o APK final em dist/)
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Gradle wrapper zip
+android-app/gradle/wrapper/gradle-wrapper.jar
+
+# Logs e temp
+*.log
